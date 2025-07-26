@@ -2,7 +2,9 @@ from sqlalchemy.orm import Session
 from app.db.schemas.user import ChangePassword
 from app.core.security import verify_password, hash_password
 from app.db.models.user import User
-from app.exceptions.http_exceptions import UserNotAuthenticatedException, ValidationException
+from app.exceptions.http_exceptions import (UserNotAuthenticatedException, 
+                                            ValidationException)
+
 
 def change_password(
     db: Session,
@@ -14,7 +16,6 @@ def change_password(
     if not verify_password(payload.old_password, user.password):
         raise ValidationException("Old password is incorrect")
     user.password = hash_password(payload.new_password)
-    # Uncomment the next line if your User model has token_version field
-    # user.token_version += 1
+    user.token_version += 1
     db.commit()
     return True

@@ -3,8 +3,8 @@ from app.core.config import settings
 import os
 
 # Get Redis URL from environment or use default
-redis_url = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
-result_backend = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:6379/0")
+redis_url = settings.CELERY_BROKER_URL
+result_backend = settings.CELERY_RESULT_BACKEND
 
 celery_app = Celery(
     "saas_api",

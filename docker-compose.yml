@@ -31,6 +31,9 @@ services:
       - redis_data:/data
     networks:
       - saas_network
+    environment:
+      - DATABASE_HOSTNAME=postgres
+      - DATABASE_PORT=5432
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 30s
@@ -82,23 +85,6 @@ services:
     depends_on:
       - redis
       - postgres
-    volumes:
-      - .:/app
-    networks:
-      - saas_network
-    restart: unless-stopped
-
-  # Flower (Celery monitoring)
-  flower:
-    build: .
-    container_name: saas_flower
-    command: celery -A app.core.celery_worker flower --port=5555
-    ports:
-      - "5555:5555"
-    env_file:
-      - .env
-    depends_on:
-      - redis
     volumes:
       - .:/app
     networks:

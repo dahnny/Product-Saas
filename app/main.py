@@ -13,17 +13,20 @@ from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 
-app = FastAPI(title="SaaS API", description="A SaaS API with OAuth authentication")
+app = FastAPI(title="SaaS API", 
+              description="A SaaS API with OAuth authentication")
 
 # Add middleware
 app.add_middleware(SessionMiddleware, 
                    secret_key=settings.FACEBOOK_APP_SECRET)
 
 # Add exception handlers
-app.add_exception_handler(HTTPException, http_exception_handler)
+app.add_exception_handler(HTTPException,
+                          http_exception_handler)
 app.add_exception_handler(StarletteHTTPException, starlette_http_exception_handler)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
 app.add_exception_handler(Exception, general_exception_handler)
+
 
 @app.get("/")
 async def read_root():

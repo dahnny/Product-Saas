@@ -1,3 +1,4 @@
+from app.db.schemas.token import TokenData
 from app.db.session import SessionLocal
 from app.core.token import verify_access_token
 from app.db.models.user import User
@@ -16,14 +17,15 @@ def get_db():
     finally:
         db.close()
         
-def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
+def get_current_user(token: str = Depends(oauth2_scheme), 
+                    db: Session = Depends(get_db)) -> User:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
         headers={"WWW-Authenticate": "Bearer"},
     )
-    
-    token = verify_access_token(token, credentials_exception)
+
+    token: TokenData = verify_access_token(token, credentials_exception)
     user = get_user(db, token.id)
     if not user or user.token_version != token.token_version:
         raise credentials_exception

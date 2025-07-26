@@ -4,16 +4,21 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_db
 from app.db.crud.user import get_user_by_email
 from app.core.security import verify_password
-from app.core.token import create_access_token
+from app.core.token import create_access_token, verify_password_reset_token
 from app.core.oauth import oauth
-from app.db.schemas.user import UserCreate
+from app.db.schemas.user import ChangePassword, UserCreate
+from app.db.schemas.auth import PasswordResetRequest
 from app.db.crud.user import create_user
+from app.utils.utils import change_password as change_user_password
+from app.tasks.email import send_password_change_confirmation, send_password_reset_email
 from app.exceptions.http_exceptions import (
     InvalidCredentialsException,
     OAuthAuthenticationException,
     OAuthEmailRetrievalException,
     OAuthTokenException,
-    InternalServerException
+    InternalServerException,
+    UserNotAuthenticatedException,
+    UserNotFoundException,
 )
 
 
@@ -22,11 +27,13 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 @router.post("/login",)
 def login(
     db: Session = Depends(get_db),
-    user_credentials: OAuth2PasswordRequestForm = Depends()):
+    user_credentials: OAuth2PasswordRequestForm = Depends()
+):
     user = get_user_by_email(db, user_credentials.username)
     if not user or not verify_password(user_credentials.password, user.password):
         raise InvalidCredentialsException()
-    access_token = create_access_token(data={"user_id": user.id})
+    access_token = create_access_token(data={"user_id": user.id,
+                                             "token_version": user.token_version})
     return {"access_token": access_token, "token_type": "bearer"}
 
 @router.get("/google")
@@ -52,8 +59,9 @@ async def auth_google_callback(request: Request, db: Session = Depends(get_db)):
                 phone_number=None,
             )
         )
- 
-    access_token = create_access_token(data={"user_id": user.id})
+
+    access_token = create_access_token(data={"user_id": user.id,
+                                             "token_version": user.token_version})
     return {"access_token": access_token, "token_type": "bearer"}
 
 @router.get("/facebook")
@@ -89,7 +97,8 @@ async def auth_facebook_callback(request: Request, db: Session = Depends(get_db)
                 )
             )
 
-        access_token = create_access_token(data={"user_id": user.id})
+        access_token = create_access_token(data={"user_id": user.id,
+                                                 "token_version": user.token_version})
         return {"access_token": access_token, "token_type": "bearer"}
         
     except (OAuthTokenException, OAuthEmailRetrievalException):
@@ -98,3 +107,37 @@ async def auth_facebook_callback(request: Request, db: Session = Depends(get_db)
     except Exception as e:
         print(f"Facebook OAuth Error: {str(e)}")
         raise InternalServerException(f"Facebook authentication failed: {str(e)}")
+
+@router.post("/request-password-reset", status_code=status.HTTP_200_OK)
+def request_password_reset(payload: PasswordResetRequest,
+                           db: Session = Depends(get_db)):
+    user = get_user_by_email(db, payload.email)
+    if not user:
+        raise UserNotFoundException()
+    token_data = {"user_id": user.id, 
+                  "email": user.email,
+                  "token_version": user.token_version}
+    token = create_access_token(data=token_data)
+    send_password_reset_email.delay(to_email=user.email,
+                                    reset_token=token,
+                                    user_name=user.email.split('@')[0])
+    return {"message": "Password reset email sent",
+            "status": "success",
+            "email": user.email}
+
+@router.post("/reset-password", status_code=status.HTTP_200_OK)
+def reset_password(
+    token: str,
+    payload: ChangePassword,
+    db: Session = Depends(get_db),
+):
+    # Verify the token
+    current_user = verify_password_reset_token(token, db)
+    if not current_user:
+        raise UserNotAuthenticatedException("Invalid or expired token")
+    
+    # Change the user's password
+    if change_user_password(db, current_user, payload):
+        # Send password change confirmation email asynchronously
+        send_password_change_confirmation.delay(current_user.email, current_user.email.split('@')[0])
+    return {"message": "Password Updated Successfully", "user": current_user}

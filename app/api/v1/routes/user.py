@@ -4,10 +4,8 @@ from app.db.crud.user import create_user, get_user, get_user_by_email, update_us
 from app.db.schemas.user import UserCreate, UserResponse, UserUpdate
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
-from app.utils.utils import change_password as change_user_password
 from app.api.deps import get_current_user
-from app.db.schemas.user import ChangePassword 
-from app.tasks.email import send_password_change_confirmation, send_welcome_email
+from app.tasks.email import  send_welcome_email
 from app.exceptions.http_exceptions import (
     UserNotFoundException,
     UserAlreadyExistsException,
@@ -64,20 +62,7 @@ def update_user(
         raise UserUpdateFailedException()
     return updated_user
 
-@router.post("/change-password", status_code=status.HTTP_200_OK)
-def change_password(
-    payload: ChangePassword,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    if not current_user:
-        raise UserNotAuthenticatedException()
-    change_user_password(db, current_user, payload)
-    
-    # Send password change confirmation email asynchronously
-    send_password_change_confirmation.delay(current_user.email, current_user.email.split('@')[0])
-    
-    return {"message": "Password Updated Successfully"}
+
 
 # @router.get("/", response_model=List[UserResponse])
 # def read_users(

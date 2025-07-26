@@ -5,13 +5,16 @@ import smtplib
 import ssl
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-from typing import List
 import logging
 
 logger = logging.getLogger(__name__)
 
 
-@celery_app.task(bind=True, autoretry_for=(Exception,), retry_kwargs={'max_retries': 3, 'countdown': 60})
+@celery_app.task(
+    bind=True,
+    autoretry_for=(Exception,),
+    retry_kwargs={'max_retries': 3, 'countdown': 60}
+)
 def send_email_task(self, to_email: str, subject: str, body: str, html_body: str = None):
     """
     Send email task using Celery
@@ -60,8 +63,8 @@ def send_password_reset_email(to_email: str, reset_token: str, user_name: str = 
     subject = "Password Reset Request - SaaS API"
     
     # You can customize this URL based on your frontend
-    reset_url = f"https://yourfrontend.com/reset-password?token={reset_token}"
-    
+    reset_url = f"https://{settings.FRONTEND_URL}/users/reset-password?token={reset_token}"
+
     # Plain text version
     text_body = f"""
     Hi {user_name or 'there'},
