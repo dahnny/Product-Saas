@@ -1,7 +1,9 @@
-from fastapi import FastAPI, HTTPException
-from app.api.v1.routes import user
-from app.api.v1.routes import auth
+from fastapi import Depends, FastAPI, HTTPException
+from app.api.deps import get_tenant_context
+from app.api.v1.routes import user, auth, tenant
 from starlette.middleware.sessions import SessionMiddleware
+from app.core.tenant_context import TenantContext
+from app.middleware.tenant_middleware import TenantMiddleware
 from app.core.config import settings
 from app.exceptions.handlers import (
     http_exception_handler,
@@ -19,6 +21,7 @@ app = FastAPI(title="SaaS API",
 # Add middleware
 app.add_middleware(SessionMiddleware, 
                    secret_key=settings.FACEBOOK_APP_SECRET)
+app.add_middleware(TenantMiddleware)
 
 # Add exception handlers
 app.add_exception_handler(HTTPException,
@@ -32,5 +35,7 @@ app.add_exception_handler(Exception, general_exception_handler)
 async def read_root():
     return {"message": "Hello, World!!!!"}  
 
+
 app.include_router(user.router, prefix="/api/v1", tags=["users"])
 app.include_router(auth.router, prefix="/api/v1", tags=["auth"])
+app.include_router(tenant.router, prefix="/api/v1", tags=["tenants"])

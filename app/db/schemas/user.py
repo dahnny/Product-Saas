@@ -1,3 +1,4 @@
+from enum import Enum
 from pydantic import BaseModel, EmailStr, Field
 from datetime import datetime
 
@@ -30,6 +31,13 @@ class UserUpdate(BaseModel):
     email: EmailStr | None = None
     password: str | None = None
     phone_number: str | None = None
+    
+class UserRole(str, Enum):
+    USER = "user"
+    ADMIN = "admin"
+    
+class UserRoleUpdate(BaseModel):
+    role: UserRole
     
 class ChangePassword(BaseModel):
     old_password: str 

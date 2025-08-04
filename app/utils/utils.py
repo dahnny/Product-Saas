@@ -1,4 +1,7 @@
+from fastapi import HTTPException, Request, status
 from sqlalchemy.orm import Session
+from app.core.token import verify_access_token
+from app.db.schemas.token import TokenData
 from app.db.schemas.user import ChangePassword
 from app.core.security import verify_password, hash_password
 from app.db.models.user import User
@@ -19,3 +22,5 @@ def change_password(
     user.token_version += 1
     db.commit()
     return True
+
+

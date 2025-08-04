@@ -1,9 +1,10 @@
+from app.core.tenant_context import TenantContext
+from app.db.models.tenant_user import TenantUser
 from app.db.schemas.token import TokenData
 from app.db.session import SessionLocal
 from app.core.token import verify_access_token
 from app.db.models.user import User
-from app.db.schemas.user import ChangePassword
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status, Header
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from app.db.crud.user import get_user
@@ -32,5 +33,14 @@ def get_current_user(token: str = Depends(oauth2_scheme),
     
     return user
 
+def get_tenant_context(request: Request)-> TenantContext:
+    ctx = getattr(request.state, 'tenant_context', None)
+    if not ctx:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Tenant context not found"
+        )
+
+    return ctx
 
 
