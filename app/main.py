@@ -1,8 +1,7 @@
-from fastapi import Depends, FastAPI, HTTPException
-from app.api.deps import get_tenant_context
-from app.api.v1.routes import user, auth, tenant
+from fastapi import FastAPI, HTTPException
+from app.api.v1.routes import user, auth, tenant, product
+from app.api.v1.routes.orders import order
 from starlette.middleware.sessions import SessionMiddleware
-from app.core.tenant_context import TenantContext
 from app.middleware.tenant_middleware import TenantMiddleware
 from app.core.config import settings
 from app.exceptions.handlers import (
@@ -39,3 +38,5 @@ async def read_root():
 app.include_router(user.router, prefix="/api/v1", tags=["users"])
 app.include_router(auth.router, prefix="/api/v1", tags=["auth"])
 app.include_router(tenant.router, prefix="/api/v1", tags=["tenants"])
+app.include_router(product.router, prefix="/api/v1", tags=["products"])
+app.include_router(order.router, prefix="/api/v1", tags=["orders"])

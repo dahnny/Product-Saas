@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     # Frontend URL
     FRONTEND_URL: str = "localhost:8000"
     
+    # Payment settings
+    PAYSTACK_PUBLIC_KEY: str
+    PAYSTACK_SECRET_KEY: str
+    
     class Config:
         env_file=".env"
     

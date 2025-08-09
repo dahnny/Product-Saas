@@ -21,6 +21,7 @@ class Order(Base):
     created_at = Column(TIMESTAMP(timezone=True), server_default=text('now()'), nullable=False)
     status = Column(SQLEnum(OrderStatus, name="orderstatus", create_type=False),
                     default=OrderStatus.PENDING.value, nullable=False)
-    customer = relationship("Customer", back_populates="orders", passive_deletes=True)
-    tenant = relationship("Tenant", back_populates="orders", passive_deletes=True)
-    order_items = relationship("OrderItem", back_populates="order", passive_deletes=True)
+    
+    customers = relationship("Customer", back_populates="orders", passive_deletes=True)
+    tenants = relationship("Tenant", back_populates="orders", passive_deletes=True)
+    order_items = relationship("OrderItem", back_populates="orders", passive_deletes=True)

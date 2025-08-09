@@ -15,14 +15,14 @@ class Tenant(Base):
     is_active = Column(Boolean, default=True, nullable=False)
     
     tenant_users = relationship("TenantUser",
-                                back_populates="tenant",
+                                back_populates="tenants",
                                 passive_deletes=True)    
     products = relationship("Product",
-                            back_populates="tenant",
+                            back_populates="tenants",
                             passive_deletes=True)
     orders = relationship("Order",
-                          back_populates="tenant",
+                          back_populates="tenants",
                           passive_deletes=True)
     customers = relationship("Customer",
-                             back_populates="tenant",
+                             back_populates="tenants",
                              passive_deletes=True)

@@ -28,5 +28,5 @@ class TenantUser(Base):
                   default=TenantRole.STAFF.value,
                   nullable=False)
 
-    tenant = relationship("Tenant", back_populates="tenant_users", passive_deletes=True)
-    user = relationship("User", back_populates="tenant_users")
+    tenants = relationship("Tenant", back_populates="tenant_users", passive_deletes=True)
+    users = relationship("User", back_populates="tenant_users")

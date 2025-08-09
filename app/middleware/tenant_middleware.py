@@ -6,8 +6,17 @@ from app.db.models.tenant_user import TenantUser
 from app.core.auth import get_user_from_token
 from app.core.tenant_context import TenantContext
 
+
+TENANT_PATH_PREFIXES = ["/api/v1/products", "/api/v1/orders",]
+
 class TenantMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
+        path = request.url.path
+
+        # Skip tenant resolution for paths that don't need it
+        if not any(path.startswith(prefix) for prefix in TENANT_PATH_PREFIXES):
+            return await call_next(request)
+        
         db = SessionLocal()
         try:
             # Get user from token

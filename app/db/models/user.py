@@ -14,4 +14,4 @@ class User(Base):
     phone_number = Column(String, nullable=True)
     token_version = Column(Integer, default=0)
     
-    tenant_users = relationship("TenantUser", back_populates="user")
+    tenant_users = relationship("TenantUser", back_populates="users")

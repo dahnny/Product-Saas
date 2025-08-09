@@ -205,3 +205,49 @@ def send_password_change_confirmation(to_email: str, user_name: str):
     """
     
     return send_email_task.delay(to_email, subject, text_body, html_body)
+
+@celery_app.task
+def send_order_confirmation_email(to_email: str, order_details: dict, user_name: str):
+    """
+    Send order confirmation email to users
+    """
+    subject = "Order Confirmation - SaaS API"
+    text_body = f"""
+    Hi {user_name},
+
+    Thank you for your order! Here are your order details:
+
+    Item name: {order_details['name']}
+    Quantity: {order_details['quantity']}
+    Total Price: ${order_details['total_price']}
+
+    If you have any questions, feel free to contact our support team.
+
+    Best regards,
+    SaaS API Team
+    """
+
+    html_body = f"""
+    <html>
+    <body>
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <h2 style="color: #333;">Order Confirmation</h2>
+            <p>Hi {user_name},</p>
+            <p>Thank you for your order! Here are your order details:</p>
+            <pre style="background-color: #f8f9fa; padding: 10px; border-radius: 4px;">
+            <strong>Item Name:</strong> {order_details['name']}<br>
+            <strong>Quantity:</strong> {order_details['quantity']}<br>
+            <strong>Total Price:</strong> ${order_details['total_price']}
+            </pre>
+            <p>If you have any questions, feel free to contact our support team.</p>
+            <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
+            <p style="color: #666; font-size: 12px;">
+                Best regards,<br>
+                SaaS API Team
+            </p>
+        </div>
+    </body>
+    </html>
+    """
+
+    return send_email_task.delay(to_email, subject, text_body, html_body)

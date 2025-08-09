@@ -17,5 +17,5 @@ class OrderItem(Base):
     unit_price = Column(Integer, nullable=False)
     created_at = Column(TIMESTAMP(timezone=True), server_default=text('now()'), nullable=False)
     
-    order = relationship("Order", back_populates="order_items", passive_deletes=True)
-    product = relationship("Product", back_populates="order_items", passive_deletes=True)
+    orders = relationship("Order", back_populates="order_items", passive_deletes=True)
+    products = relationship("Product", back_populates="order_items", passive_deletes=True)
